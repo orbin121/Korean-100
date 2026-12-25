@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Korean First 100</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d6f63">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef4f2;--card:#fff;--ink:#14263a;--mute:#566878;--line:#c5d6d1;--acc:#0d6f63;--on:#fff;--bad:#b83227;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1c27;--card:#182a38;--ink:#e8f1ee;--mute:#9db2bd;--line:#32495a;--acc:#4fc3ae;--on:#08221d;--bad:#ff8a7d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1c27;--card:#182a38;--ink:#e8f1ee;--mute:#9db2bd;--line:#32495a;--acc:#4fc3ae;--on:#08221d;--bad:#ff8a7d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Gowun Dodum",system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}
+header,.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+h1{font:700 1.4rem "Gowun Batang",serif;margin:0}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+select{width:100%;margin-bottom:12px}
+.card{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:270px;border-radius:20px;border-top:8px solid var(--acc);text-align:center;margin-bottom:12px}
+.ko{font:700 clamp(2.6rem,13vw,4rem) "Gowun Batang",serif;word-break:keep-all}
+.mute{color:var(--mute)}
+.row>button{flex:1}
+.opt{display:block;width:100%;margin:8px 0;text-align:left}
+.opt.right{border:3px solid var(--acc)}.opt.wrong{border:3px solid var(--bad)}
+.center{text-align:center}
+progress{width:100%;accent-color:var(--acc)}
+li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<header><h1>한글 First 100</h1><button id="theme">Dark mode</button></header>
+<nav id="nav"><button data-v="cards">Flashcards</button><button data-v="quiz">Quiz</button><button data-v="score">Progress</button></nav>
+<select id="cat" aria-label="Word category"></select>
+<div id="view"></div>
+</main>
+<script>
+const RAW={
+"Greetings and basics":"안녕하세요,annyeonghaseyo,hello;감사합니다,gamsahamnida,thank you;죄송합니다,joesonghamnida,I’m sorry;네,ne,yes;아니요,aniyo,no;안녕히 가세요,annyeonghi gaseyo,goodbye (to someone leaving);안녕히 계세요,annyeonghi gyeseyo,goodbye (to someone staying);괜찮아요,gwaenchanayo,it’s okay;주세요,juseyo,please give me;저기요,jeogiyo,excuse me",
+"People":"나,na,I / me;너,neo,you (casual);우리,uri,we / us;가족,gajok,family;엄마,eomma,mom;아빠,appa,dad;친구,chingu,friend;선생님,seonsaengnim,teacher;학생,haksaeng,student;사람,saram,person",
+"Food and drink":"물,mul,water;밥,bap,cooked rice / meal;빵,ppang,bread;고기,gogi,meat;생선,saengseon,fish (as food);과일,gwail,fruit;사과,sagwa,apple;우유,uyu,milk;커피,keopi,coffee;김치,gimchi,kimchi",
+"Places":"집,jip,house / home;학교,hakgyo,school;회사,hoesa,company / office;식당,sikdang,restaurant;병원,byeongwon,hospital;은행,eunhaeng,bank;시장,sijang,market;역,yeok,station;화장실,hwajangsil,restroom;가게,gage,shop",
+"Things":"책,chaek,book;연필,yeonpil,pencil;가방,gabang,bag;옷,ot,clothes;신발,sinbal,shoes;전화,jeonhwa,telephone;컴퓨터,keompyuteo,computer;돈,don,money;문,mun,door;의자,uija,chair",
+"Time":"오늘,oneul,today;내일,naeil,tomorrow;어제,eoje,yesterday;지금,jigeum,now;아침,achim,morning;점심,jeomsim,lunchtime / lunch;저녁,jeonyeok,evening / dinner;밤,bam,night;주말,jumal,weekend;시간,sigan,time",
+"Numbers":"하나,hana,one;둘,dul,two;셋,set,three;넷,net,four;다섯,daseot,five;여섯,yeoseot,six;일곱,ilgop,seven;여덟,yeodeol,eight;아홉,ahop,nine;열,yeol,ten",
+"Verbs":"가다,gada,to go;오다,oda,to come;먹다,meokda,to eat;마시다,masida,to drink;보다,boda,to see;듣다,deutda,to listen;읽다,ikda,to read;쓰다,sseuda,to write;자다,jada,to sleep;사다,sada,to buy",
+"Describing":"좋다,jota,to be good;나쁘다,nappeuda,to be bad;크다,keuda,to be big;작다,jakda,to be small;많다,manta,to be many;적다,jeokda,to be few;덥다,deopda,to be hot (weather);춥다,chupda,to be cold (weather);맛있다,masitda,to be tasty;예쁘다,yeppeuda,to be pretty",
+"Nature":"하늘,haneul,sky;바다,bada,sea;산,san,mountain;강,gang,river;나무,namu,tree;꽃,kkot,flower;비,bi,rain;눈,nun,snow / eye;해,hae,sun;달,dal,moon"};
+const W=Object.entries(RAW).flatMap(([c,s])=>s.split(";").map(x=>{const[k,r,e]=x.split(",");return{k,r,e,c}}));
+const $=id=>document.getElementById(id);
+let S={known:{},missed:{},right:0,total:0,best:0,quizzes:0,theme:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem("ko100"))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem("ko100",JSON.stringify(S))}catch(e){}};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let view="cards",deck,i=0,flip=false,q=null,reverse=false;
+const pool=()=>$("cat").value=="review"?W.filter(w=>S.missed[w.k]):W.filter(w=>!$("cat").value||w.c==$("cat").value);
+$("cat").innerHTML='<option value="">All 100 words</option><option value="review">Words to review</option>'+Object.keys(RAW).map(c=>`<option>${c}</option>`).join("");
+function reset(){deck=pool();i=0;flip=false;q=null;render()}
+function start(){q={list:mix(pool()).slice(0,10),n:0,score:0};ask()}
+function ask(){const w=q.list[q.n];q.pick=null;
+const other=mix(W.filter(x=>x!==w&&x.e!==w.e));
+q.opts=mix([w,...other.slice(0,3)])}
+function render(){
+document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==view));
+$("cat").hidden=view=="score";
+const v=$("view");
+if(view=="score"){const n=Object.keys(S.known).length;
+v.innerHTML=`<h2>${n} of 100 words learned</h2><progress max="100" value="${n}"></progress>
+<ul><li>Quizzes finished: ${S.quizzes}</li><li>Best score: ${S.best}%</li><li>Accuracy: ${S.total?Math.round(100*S.right/S.total):0}% (${S.right}/${S.total})</li><li>Words to review: ${Object.keys(S.missed).length}</li></ul><button data-a="wipe">Reset progress</button>`;return}
+if(!deck.length){v.innerHTML='<p>No words to review yet. Missed quiz answers and cards marked “Still learning” show up here.</p>';return}
+if(view=="cards"){const w=deck[i];
+v.innerHTML=`<button class="card" data-a="flip" aria-live="polite">${flip?`<span class="ko">${w.k}</span><span>${w.r}</span><strong>${w.e}</strong>`:`<span class="ko">${w.k}</span><span class="mute">Tap to reveal</span>`}</button>
+<p class="center mute">Card ${i+1} of ${deck.length}${S.known[w.k]?", learned":""}</p>
+<div class="row"><button data-a="again">Still learning</button><button class="on" data-a="know">I know it</button></div><br>
+<div class="row"><button data-a="prev">Previous</button><button data-a="shuffle">Shuffle</button><button data-a="next">Next</button></div>`;return}
+if(!q){v.innerHTML=`<p>Up to 10 questions from the selected words.</p><div class="row"><button data-a="dir">${reverse?"English → Korean":"Korean → English"}</button><button class="on" data-a="start">Start quiz</button></div>`;return}
+if(q.n>=q.list.length){v.innerHTML=`<div class="center"><h2>You scored ${q.score} of ${q.list.length}</h2><button class="on" data-a="start">Play again</button> <button data-a="end">Change settings</button></div>`;return}
+const w=q.list[q.n],done=q.pick!==null;
+v.innerHTML=`<p class="mute">Question ${q.n+1} of ${q.list.length}. Score: ${q.score}</p><div class="card" style="min-height:160px;border:1px solid var(--line)"><span class="ko" ${reverse?'style="font-size:1.8rem"':""}>${reverse?w.e:w.k}</span></div>`+
+q.opts.map((o,j)=>{const mark=!done?"":o===w?"right":q.pick==j?"wrong":"";return`<button class="opt ${mark}" data-a="pick" data-j="${j}">${reverse?o.k:o.e}${mark=="right"?" ✓":mark=="wrong"?" ✗":""}</button>`}).join("")+
+(done?`<p role="status">${q.opts[q.pick]===w?"Correct!":"Not quite."} ${w.k} (${w.r}) means “${w.e}”.</p><button class="opt on" data-a="more">${q.n+1<q.list.length?"Next question":"See score"}</button>`:"")}
+$("view").onclick=ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,w=deck[i];
+const move=d=>{i=(i+d+deck.length)%deck.length;flip=false};
+if(a=="flip")flip=!flip;
+if(a=="next")move(1);if(a=="prev")move(-1);
+if(a=="shuffle"){deck=mix(deck);i=0;flip=false}
+if(a=="know"){S.known[w.k]=1;delete S.missed[w.k];move(1)}
+if(a=="again"){S.missed[w.k]=1;delete S.known[w.k];move(1)}
+if(a=="dir")reverse=!reverse;
+if(a=="start")start();
+if(a=="end")q=null;
+if(a=="pick"&&q.pick===null){q.pick=+b.dataset.j;const x=q.list[q.n];S.total++;
+if(q.opts[q.pick]===x){q.score++;S.right++;delete S.missed[x.k]}else{S.missed[x.k]=1;delete S.known[x.k]}}
+if(a=="more"){q.n++;if(q.n<q.list.length)ask();else{S.quizzes++;S.best=Math.max(S.best,Math.round(100*q.score/q.list.length))}}
+if(a=="wipe"){if(b.dataset.sure){S={known:{},missed:{},right:0,total:0,best:0,quizzes:0,theme:S.theme}}else{b.dataset.sure=1;b.textContent="Tap again to erase progress";return}}
+save();render()};
+$("nav").onclick=e=>{const v=e.target.dataset.v;if(v){view=v;reset()}};
+$("cat").onchange=reset;
+const isDark=()=>S.theme?S.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+function theme(){if(S.theme)document.documentElement.dataset.theme=S.theme;$("theme").textContent=isDark()?"Light mode":"Dark mode"}
+$("theme").onclick=()=>{S.theme=isDark()?"light":"dark";save();theme()};
+theme();reset();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
